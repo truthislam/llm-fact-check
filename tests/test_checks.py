@@ -99,7 +99,9 @@ class TheFailureThisRepoExistsFor(unittest.TestCase):
         # Proves the table check is what catches it: switch it off and the wrong
         # summary passes every other check.
         always_ok = lambda *a, **k: {"ok": True, "reconciled": 0, "total": 0, "failures": []}  # noqa: E731
-        with mock.patch("llm_fact_check.check.reconcile", always_ok):
+        # Patch the module object: on Python 3.10 the dotted path resolves to the
+        # check() function, which the package re-exports under the same name.
+        with mock.patch.object(sys.modules["llm_fact_check.check"], "reconcile", always_ok):
             self.assertEqual(run(1)["broken"]["full_check"]["verdict"], "pass")
 
     def test_most_failing_rows_point_to_a_sign_flip(self):
